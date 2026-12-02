@@ -5,6 +5,36 @@
 
 #define ARQUIVO_MAPA "mapas/mapa1.txt"
 
+int mostrarFimDeJogo(Jogo *jogo, int resultado) {
+    int comando;
+
+    clear();
+    mvprintw(0, 0, "======================================================");
+
+    if (resultado == VITORIA) {
+        mvprintw(2, 0, "VITORIA! Saida alcancada com cristais suficientes.");
+    } else if (resultado == DERROTA) {
+        mvprintw(2, 0, "DERROTA! Seu folego acabou.");
+    } else {
+        mvprintw(2, 0, "Partida encerrada.");
+    }
+
+    mvprintw(4, 0, "Cristais: %d de %d | Turnos: %d",
+             jogo->cristais, jogo->minimoCristais, jogo->turnos);
+    mvprintw(5, 0, "Folego restante: %d de %d",
+             jogo->energia, jogo->energiaInicial);
+    mvprintw(7, 0, "Jogar novamente? [S/N]");
+    mvprintw(8, 0, "======================================================");
+    refresh();
+
+    do {
+        comando = getch();
+    } while (comando != 's' && comando != 'S' &&
+             comando != 'n' && comando != 'N');
+
+    return comando == 's' || comando == 'S';
+}
+
 int main(void) {
     Jogo jogo;
     int comando, resultado, jogarDeNovo;

@@ -34,5 +34,7 @@ void moverJogador(int *linha, int *coluna, int comando);
 /* eventos.c */ 
 void processarCasa(Jogo *j); /* cristal/evento; atualiza mensagem */ 
 int chegouNaSaida(Jogo *j); 
+
+/* main.c */
 int mostrarFimDeJogo(Jogo *j, int resultado); 
 #endif
