@@ -40,12 +40,10 @@ void processarCasa(Jogo *j) {
 }
 
 int chegouNaSaida(Jogo *j) {
-    (void)j;
-    return 0;
-}
+    if (j->linhaJ < 0 || j->linhaJ >= j->linhas ||
+        j->colunaJ < 0 || j->colunaJ >= j->colunas) {
+        return 0;
+    }
 
-int mostrarFimDeJogo(Jogo *j, int resultado) {
-    (void)j;
-    (void)resultado;
-    return 0;
+    return j->mapa[j->linhaJ][j->colunaJ] == 'S';
 }
