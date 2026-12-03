@@ -23,7 +23,7 @@ ETAPA 1: BASE E MOVIMENTACAO (JA CONCLUIDA)
 --------------------------------------------------------------------------------
 ETAPA 2: LOGICA DE CRISTAIS, EVENTOS E SAIDA (src/eventos.c)
 --------------------------------------------------------------------------------
-[ ] Tarefa 2.1 - Implementar processarCasa(Jogo *j) em src/eventos.c:
+[X] Tarefa 2.1 - Implementar processarCasa(Jogo *j) em src/eventos.c:
     - Verificar j->mapa[j->linhaJ][j->colunaJ] usando switch ou if/else.
     - Caso 'C': somar 1 em j->cristais, mudar casa para '.', atualizar j->mensagem.
     - Caso 'R': somar 5 em j->energia, mudar casa para '.', atualizar j->mensagem.
@@ -31,10 +31,10 @@ ETAPA 2: LOGICA DE CRISTAIS, EVENTOS E SAIDA (src/eventos.c)
     - Caso 'E': somar 1 em j->cristais e 5 em j->energia, mudar casa para '.', atualizar j->mensagem.
     - Lembrar de dar #include <string.h> para usar strcpy().
 
-[ ] Tarefa 2.2 - Implementar chegouNaSaida(Jogo *j) em src/eventos.c:
+[X] Tarefa 2.2 - Implementar chegouNaSaida(Jogo *j) em src/eventos.c:
     - Retornar 1 se j->mapa[j->linhaJ][j->colunaJ] == 'S'; caso contrario, retornar 0.
 
-[ ] Tarefa 2.3 - Testar Etapa 2:
+[X] Tarefa 2.3 - Testar Etapa 2:
     - Compilar e rodar ./jogo.
     - Conferir se os cristais sobem ao pisar em 'C' e se a casa vira '.'.
     - Conferir se 'R', 'A' e 'E' funcionam apenas uma vez e atualizam o Status.
@@ -43,7 +43,7 @@ ETAPA 2: LOGICA DE CRISTAIS, EVENTOS E SAIDA (src/eventos.c)
 --------------------------------------------------------------------------------
 ETAPA 3: TELA DE FIM DE JOGO E REINICIO (src/eventos.c)
 --------------------------------------------------------------------------------
-[ ] Tarefa 3.1 - Implementar mostrarFimDeJogo(Jogo *j, int resultado) em src/eventos.c:
+[X] Tarefa 3.1 - Implementar mostrarFimDeJogo(Jogo *j, int resultado) em src/eventos.c:
     - Lembrar de dar #include <ncurses.h> no topo de src/eventos.c.
     - Limpar tela com clear().
     - Mostrar o resultado de acordo com a constante (VITORIA, DERROTA ou DESISTENCIA).
@@ -54,7 +54,7 @@ ETAPA 3: TELA DE FIM DE JOGO E REINICIO (src/eventos.c)
       * Se 'q' ou 'Q': retornar 0 (fecha o jogo).
       * Qualquer outra tecla: ignorar e continuar esperando.
 
-[ ] Tarefa 3.2 - Testar Etapa 3:
+[X] Tarefa 3.2 - Testar Etapa 3:
     - Testar desistir apertando 'Q' durante o jogo -> conferir tela final -> apertar outra tecla (nao deve fazer nada) -> apertar 'R' (deve reiniciar do zero) -> vencer ou perder -> apertar 'Q' para sair.
     - Fazer commit e merge para 'main' ao finalizar esta etapa!
 

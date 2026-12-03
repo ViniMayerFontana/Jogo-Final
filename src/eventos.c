@@ -1,5 +1,6 @@
 #include "jogo.h"
 #include <string.h>
+#include <ncurses.h>
 
 void processarCasa(Jogo *j) {
     switch (j->mapa[j->linhaJ][j->colunaJ]){
@@ -46,4 +47,34 @@ int chegouNaSaida(Jogo *j) {
     }
 
     return j->mapa[j->linhaJ][j->colunaJ] == 'S';
+}
+
+int mostrarFimDeJogo(Jogo *jogo, int resultado) {
+    int comando;
+
+    clear();
+    mvprintw(0, 0, "======================================================");
+
+    if (resultado == VITORIA) {
+        mvprintw(2, 0, "VITORIA! Saida alcancada com cristais suficientes.");
+    } else if (resultado == DERROTA) {
+        mvprintw(2, 0, "DERROTA! Seu folego acabou.");
+    } else {
+        mvprintw(2, 0, "DESISTENCIA! Partida encerrada.");
+    }
+
+    mvprintw(4, 0, "Cristais: %d de %d | Turnos: %d",
+             jogo->cristais, jogo->minimoCristais, jogo->turnos);
+    mvprintw(5, 0, "Folego restante: %d de %d",
+             jogo->energia, jogo->energiaInicial);
+    mvprintw(7, 0, "[R] Jogar novamente? [Q] Sair do jogo.");
+    mvprintw(8, 0, "======================================================");
+    refresh();
+
+    do {
+        comando = getch();
+    } while (comando != 'r' && comando != 'R' &&
+             comando != 'q' && comando != 'Q');
+
+    return comando == 'r' || comando == 'R';
 }

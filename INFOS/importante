@@ -1,6 +1,6 @@
 para rodar comandos de compilação, instalar o terminal UBUNTU (WSL) no vscode
 
-gcc -std=c11 -Wall -Wextra -o jogo *.c -lncurses
+gcc $(find . -maxdepth 1 -name "*.c" ! -name "test_eventos.c") -o jogo -lncurses
 Esse é o comando para compilar. Certifique-se de que o diretório tá dentro da pasta src
 
 
