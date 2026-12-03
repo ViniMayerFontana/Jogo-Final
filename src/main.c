@@ -49,10 +49,7 @@ int main(void) {
                 if (chegouNaSaida(&jogo)) {
                     if (jogo.cristais >= jogo.minimoCristais) {
                         resultado = VITORIA;
-                        mostrarFimDeJogo(&jogo, resultado);
-                    } 
-                    
-                    else {
+                    } else {
                         snprintf(jogo.mensagem, TAM_MSG,
                                  "Faltam %d cristal(is) para sair!",
                                  jogo.minimoCristais - jogo.cristais);
@@ -61,7 +58,6 @@ int main(void) {
 
                 if (resultado == EM_ANDAMENTO && jogo.energia <= 0) {
                     resultado = DERROTA;
-                    mostrarFimDeJogo(&jogo, resultado);
                 }
             } else {
                 strcpy(jogo.mensagem, "Movimento invalido!");

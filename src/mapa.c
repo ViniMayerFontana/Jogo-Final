@@ -1,5 +1,9 @@
+#include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include <ncurses.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "jogo.h"
 
@@ -79,93 +83,125 @@ void desenharJogo(Jogo *j) {
     refresh();
 }
 
+static int lerInteiro(FILE *arquivo, int *valor) {
+    char token[64];
+    char *fim;
+    long numero;
+
+    if (fscanf(arquivo, "%63s", token) != 1) {
+        return 0;
+    }
+
+    errno = 0;
+    numero = strtol(token, &fim, 10);
+    if (fim == token || *fim != '\0' || errno == ERANGE ||
+        numero < INT_MIN || numero > INT_MAX) {
+        return 0;
+    }
+
+    *valor = (int)numero;
+    return 1;
+}
+
+static int falhaAoCarregar(FILE *arquivo, Jogo *j, const char *mensagem) {
+    if (arquivo != NULL) {
+        fclose(arquivo);
+    }
+    if (j != NULL) {
+        snprintf(j->mensagem, TAM_MSG, "%s", mensagem);
+    }
+    return 0;
+}
+
 int carregarMapa(const char *nomeArquivo, Jogo *j) {
-    FILE *arquivo = fopen(nomeArquivo, "r");
-    int qtdP = 0;
-    int qtdS = 0;
-    int qtdC = 0;
+    FILE *arquivo;
+    Jogo mapa = {0};
     char linha[MAX_COLUNAS + 3];
+    int qtdP = 0, qtdS = 0, qtdC = 0;
 
-    if(arquivo == NULL){
-        snprintf(j->mensagem, sizeof(j->mensagem), "Erro ao abrir o arquivo de mapa.");
+    if (j == NULL) {
         return 0;
     }
-
-    if (fscanf(arquivo, "%d %d", &j->linhas, &j->colunas) != 2) {
-        snprintf(j->mensagem, sizeof(j->mensagem), "Erro ao ler as dimensoes do mapa.");
-        fclose(arquivo);
-        return 0;
-    }
-    if((j->linhas < 6 || j->colunas < 8) || (j->linhas > MAX_LINHAS || j->colunas > MAX_COLUNAS)){
-        snprintf(j->mensagem, sizeof(j->mensagem), "Dimensoes do mapa fora do intervalo permitido.");
-        fclose(arquivo);
-        return 0;
+    if (nomeArquivo == NULL) {
+        return falhaAoCarregar(NULL, j, "Nome do arquivo de mapa invalido.");
     }
 
-    if (fscanf(arquivo, "%d %d", &j->energiaInicial, &j->minimoCristais) != 2) {
-        snprintf(j->mensagem, sizeof(j->mensagem), "Erro ao ler energia e minimo de cristais.");
-        fclose(arquivo);
-        return 0;
+    arquivo = fopen(nomeArquivo, "r");
+    if (arquivo == NULL) {
+        return falhaAoCarregar(NULL, j, "Nao foi possivel abrir o arquivo de mapa.");
     }
-    if (fgets(linha, sizeof(linha), arquivo) == NULL) {
-        snprintf(j->mensagem, sizeof(j->mensagem), "Erro ao ler o mapa.");
-        fclose(arquivo);
-        return 0;
-    }
-    if (j->energiaInicial <= 0 || j->minimoCristais < 0) {
-        snprintf(j->mensagem, sizeof(j->mensagem), "Energia ou minimo de cristais invalido.");
-        fclose(arquivo);
-        return 0;
-    }
-    j->energia = j->energiaInicial;
 
-    for(int i = 0; i < j->linhas; i++){
+    if (!lerInteiro(arquivo, &mapa.linhas) ||
+        !lerInteiro(arquivo, &mapa.colunas) ||
+        !lerInteiro(arquivo, &mapa.energiaInicial) ||
+        !lerInteiro(arquivo, &mapa.minimoCristais)) {
+        return falhaAoCarregar(arquivo, j, "Cabecalho do mapa invalido.");
+    }
+
+    if (mapa.linhas < 6 || mapa.linhas > MAX_LINHAS ||
+        mapa.colunas < 8 || mapa.colunas > MAX_COLUNAS) {
+        return falhaAoCarregar(arquivo, j, "Dimensoes do mapa fora dos limites.");
+    }
+    if (mapa.energiaInicial <= 0 || mapa.minimoCristais < 0) {
+        return falhaAoCarregar(arquivo, j, "Energia ou minimo de cristais invalido.");
+    }
+
+    mapa.energia = mapa.energiaInicial;
+    for (int i = 0; i < mapa.linhas; i++) {
+        size_t tamanho;
+
         if (fgets(linha, sizeof(linha), arquivo) == NULL) {
-            snprintf(j->mensagem, sizeof(j->mensagem), "Mapa inconsistente: faltam linhas.");
-            fclose(arquivo);
-            return 0;
+            return falhaAoCarregar(arquivo, j, "O mapa tem menos linhas que o informado.");
         }
+
         linha[strcspn(linha, "\r\n")] = '\0';
-        if (strlen(linha) != (size_t)j->colunas) {
-            snprintf(j->mensagem, sizeof(j->mensagem),
-                     "Mapa inconsistente: cada linha deve ter %d caracteres.", j->colunas);
-            fclose(arquivo);
-            return 0;
+        tamanho = strlen(linha);
+        if (tamanho != (size_t)mapa.colunas) {
+            return falhaAoCarregar(arquivo, j, "Linha do mapa com largura incorreta.");
         }
-        memcpy(j->mapa[i], linha, (size_t)j->colunas);
 
-        for (int k = 0; k < j->colunas; k++) {
-            if (j->mapa[i][k] != '.' && j->mapa[i][k] != '#' && j->mapa[i][k] != 'P' && j->mapa[i][k] != 'C' && j->mapa[i][k] != 'R' && j->mapa[i][k] != 'A' && j->mapa[i][k] != 'E' && j->mapa[i][k] != 'S') {
-                snprintf(j->mensagem, sizeof(j->mensagem), "Mapa inconsistente: caractere invalido.");
-                fclose(arquivo);
-                return 0;
+        for (int k = 0; k < mapa.colunas; k++) {
+            char casa = linha[k];
+
+            if (strchr(".#PCRAES", casa) == NULL) {
+                return falhaAoCarregar(arquivo, j, "O mapa contem um caractere invalido.");
             }
-            if (j->mapa[i][k] == 'P'){
-                j->linhaJ = i;
-                j->colunaJ = k;
-                j->mapa[i][k] = '.';
+
+            mapa.mapa[i][k] = casa;
+            if (casa == 'P') {
                 qtdP++;
-            }
-
-            if (j->mapa[i][k] == 'S'){
+                mapa.linhaJ = i;
+                mapa.colunaJ = k;
+                mapa.mapa[i][k] = '.';
+            } else if (casa == 'S') {
                 qtdS++;
-            }
-            
-            if (j->mapa[i][k] == 'C'){
+            } else if (casa == 'C') {
                 qtdC++;
             }
         }
     }
 
-    if (qtdP != 1 || qtdS != 1 || qtdC < j->minimoCristais) {
-        snprintf(j->mensagem, sizeof(j->mensagem),
-                 "Mapa inconsistente: exige 1 P, 1 S e pelo menos %d cristais.",
-                 j->minimoCristais);
-        fclose(arquivo);
+    for (int caractere = fgetc(arquivo);
+         caractere != EOF;
+         caractere = fgetc(arquivo)) {
+        if (!isspace((unsigned char)caractere)) {
+            return falhaAoCarregar(arquivo, j, "O arquivo contem linhas extras apos o mapa.");
+        }
+    }
+    if (ferror(arquivo)) {
+        return falhaAoCarregar(arquivo, j, "Erro ao ler o arquivo de mapa.");
+    }
+    if (qtdP != 1 || qtdS != 1 || qtdC < mapa.minimoCristais) {
+        return falhaAoCarregar(arquivo, j,
+                               "O mapa precisa de um P, um S e cristais suficientes.");
+    }
+    if (fclose(arquivo) != 0) {
+        snprintf(j->mensagem, TAM_MSG, "%s", "Erro ao fechar o arquivo de mapa.");
         return 0;
     }
 
-    fclose(arquivo);
+    mapa.mensagem[0] = '\0';
+    *j = mapa;
     return 1;
 }
 
