@@ -3,7 +3,7 @@
 #include <string.h>
 #include "jogo.h"
 
-#define ARQUIVO_MAPA "mapas/mapa1.txt"
+#define ARQUIVO_MAPA "../mapas/mapa1.txt"
 
 int main(void) {
     Jogo jogo;
