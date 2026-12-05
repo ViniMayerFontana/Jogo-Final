@@ -61,15 +61,15 @@ ETAPA 3: TELA DE FIM DE JOGO E REINICIO (src/eventos.c)
 --------------------------------------------------------------------------------
 ETAPA 4: LEITURA E VALIDACAO DE MAPAS EM ARQUIVO (src/mapa.c)
 --------------------------------------------------------------------------------
-[ ] Tarefa 4.1 - Organizar pasta de mapas:
+[X] Tarefa 4.1 - Organizar pasta de mapas:
     - Criar a pasta 'mapas/' na raiz do repositorio (fora de src/).
     - Criar 'mapas/mapa1.txt' com o mapa de exemplo do enunciado (8x16).
     - Verificar no src/main.c se ARQUIVO_MAPA aponta para "mapas/mapa1.txt".
 
-[ ] Tarefa 4.2 - Substituir carregarMapa() em src/mapa.c pela leitura real:
+[X] Tarefa 4.2 - Substituir carregarMapa() em src/mapa.c pela leitura real:
     - Abrir arquivo com fopen(nomeArquivo, "r"). Se NULL, gravar erro em j->mensagem e retornar 0.
     - Ler linhas e colunas; validar minimo (6x8) e maximo (MAX_LINHAS x MAX_COLUNAS).
-    - Ler energia inicial e minimo de cristais; salvar j->energiaInicial = j->energia.
+    - Ler energia inicial e minimo de cristais; salvar j->energiaInicial = j->energia. 
     - Ler cada linha do mapa com fgets(), removendo '\r' e '\n' com linha[strcspn(linha, "\r\n")] = '\0'.
     - Validar se todas as linhas tem exatamente j->colunas caracteres e se existem exatamente j->linhas linhas.
     - Validar caracteres permitidos: apenas '.', '#', 'P', 'C', 'R', 'A', 'E', 'S'.
