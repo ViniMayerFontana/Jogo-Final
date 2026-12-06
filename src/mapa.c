@@ -147,6 +147,14 @@ int carregarMapa(const char *nomeArquivo, Jogo *j) {
     }
 
     mapa.energia = mapa.energiaInicial;
+    int caractere;
+    do {
+        caractere = fgetc(arquivo);
+    } while (caractere != EOF && isspace((unsigned char)caractere));
+    if (caractere == EOF || ungetc(caractere, arquivo) == EOF) {
+        return falhaAoCarregar(arquivo, j, "O arquivo nao contem o grid do mapa.");
+    }
+
     for (int i = 0; i < mapa.linhas; i++) {
         size_t tamanho;
 
