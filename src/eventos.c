@@ -69,9 +69,9 @@ int processarTurno(Jogo *j, int comando) {
         if (j->cristais >= j->minimoCristais) {
             return VITORIA;
         }
-        snprintf(j->mensagem, TAM_MSG,
-                 "Faltam %d cristal(is) para sair!",
-                 j->minimoCristais - j->cristais);
+        sprintf(j->mensagem,
+                "Faltam %d cristal(is) para sair!",
+                j->minimoCristais - j->cristais);
     }
 
     if (j->energia <= 0) {

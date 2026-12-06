@@ -1,9 +1,5 @@
-#include <ctype.h>
-#include <errno.h>
-#include <limits.h>
 #include <ncurses.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include "jogo.h"
 
@@ -57,9 +53,12 @@ static void desenharPainel(Jogo *j, int linhaInicio) {
 
 int telaCabe(Jogo *j) {
     int maxY, maxX;
+    int larguraNecessaria = 54;
     getmaxyx(stdscr, maxY, maxX);
+    if (j->colunas > larguraNecessaria) {
+        larguraNecessaria = j->colunas;
+    }
     /* Precisa da altura do mapa + 7 linhas do painel e largura minima de 54 colunas */
-    int larguraNecessaria = (j->colunas > 54) ? j->colunas : 54;
     return (maxY >= j->linhas + 7 && maxX >= larguraNecessaria);
 }
 
@@ -83,24 +82,21 @@ void desenharJogo(Jogo *j) {
     refresh();
 }
 
-static int lerInteiro(FILE *arquivo, int *valor) {
-    char token[64];
-    char *fim;
-    long numero;
-
-    if (fscanf(arquivo, "%63s", token) != 1) {
-        return 0;
+/* Verifica se o caractere pertence ao conjunto permitido de casas do mapa */
+static int casaValida(char casa) {
+    switch (casa) {
+        case '.':
+        case '#':
+        case 'P':
+        case 'C':
+        case 'R':
+        case 'A':
+        case 'E':
+        case 'S':
+            return 1;
+        default:
+            return 0;
     }
-
-    errno = 0;
-    numero = strtol(token, &fim, 10);
-    if (fim == token || *fim != '\0' || errno == ERANGE ||
-        numero < INT_MIN || numero > INT_MAX) {
-        return 0;
-    }
-
-    *valor = (int)numero;
-    return 1;
 }
 
 static int falhaAoCarregar(FILE *arquivo, Jogo *j, const char *mensagem) {
@@ -108,7 +104,7 @@ static int falhaAoCarregar(FILE *arquivo, Jogo *j, const char *mensagem) {
         fclose(arquivo);
     }
     if (j != NULL) {
-        snprintf(j->mensagem, TAM_MSG, "%s", mensagem);
+        sprintf(j->mensagem, "%s", mensagem);
     }
     return 0;
 }
@@ -118,6 +114,7 @@ int carregarMapa(const char *nomeArquivo, Jogo *j) {
     Jogo mapa = {0};
     char linha[MAX_COLUNAS + 3];
     int qtdP = 0, qtdS = 0, qtdC = 0;
+    int i, k, caractere, tamanho;
 
     if (j == NULL) {
         return 0;
@@ -131,12 +128,18 @@ int carregarMapa(const char *nomeArquivo, Jogo *j) {
         return falhaAoCarregar(NULL, j, "Nao foi possivel abrir o arquivo de mapa.");
     }
 
-    if (!lerInteiro(arquivo, &mapa.linhas) ||
-        !lerInteiro(arquivo, &mapa.colunas) ||
-        !lerInteiro(arquivo, &mapa.energiaInicial) ||
-        !lerInteiro(arquivo, &mapa.minimoCristais)) {
+    if (fscanf(arquivo, "%d %d %d %d", &mapa.linhas, &mapa.colunas,
+               &mapa.energiaInicial, &mapa.minimoCristais) != 4) {
         return falhaAoCarregar(arquivo, j, "Cabecalho do mapa invalido.");
     }
+
+    /* Descarta o resto da linha do cabecalho, indo ate o '\n' */
+    do {
+        caractere = fgetc(arquivo);
+        if (caractere == EOF) {
+            return falhaAoCarregar(arquivo, j, "O arquivo nao contem o grid do mapa.");
+        }
+    } while (caractere != '\n');
 
     if (mapa.linhas < 6 || mapa.linhas > MAX_LINHAS ||
         mapa.colunas < 8 || mapa.colunas > MAX_COLUNAS) {
@@ -147,31 +150,27 @@ int carregarMapa(const char *nomeArquivo, Jogo *j) {
     }
 
     mapa.energia = mapa.energiaInicial;
-    int caractere;
-    do {
-        caractere = fgetc(arquivo);
-    } while (caractere != EOF && isspace((unsigned char)caractere));
-    if (caractere == EOF || ungetc(caractere, arquivo) == EOF) {
-        return falhaAoCarregar(arquivo, j, "O arquivo nao contem o grid do mapa.");
-    }
 
-    for (int i = 0; i < mapa.linhas; i++) {
-        size_t tamanho;
-
+    for (i = 0; i < mapa.linhas; i++) {
         if (fgets(linha, sizeof(linha), arquivo) == NULL) {
             return falhaAoCarregar(arquivo, j, "O mapa tem menos linhas que o informado.");
         }
 
-        linha[strcspn(linha, "\r\n")] = '\0';
+        /* Remove '\n' e '\r' do fim da linha sobrescrevendo com '\0' */
         tamanho = strlen(linha);
-        if (tamanho != (size_t)mapa.colunas) {
+        while (tamanho > 0 && (linha[tamanho - 1] == '\n' || linha[tamanho - 1] == '\r')) {
+            tamanho--;
+        }
+        linha[tamanho] = '\0';
+
+        if (tamanho != mapa.colunas) {
             return falhaAoCarregar(arquivo, j, "Linha do mapa com largura incorreta.");
         }
 
-        for (int k = 0; k < mapa.colunas; k++) {
+        for (k = 0; k < mapa.colunas; k++) {
             char casa = linha[k];
 
-            if (strchr(".#PCRAES", casa) == NULL) {
+            if (!casaValida(casa)) {
                 return falhaAoCarregar(arquivo, j, "O mapa contem um caractere invalido.");
             }
 
@@ -189,12 +188,14 @@ int carregarMapa(const char *nomeArquivo, Jogo *j) {
         }
     }
 
-    for (int caractere = fgetc(arquivo);
-         caractere != EOF;
-         caractere = fgetc(arquivo)) {
-        if (!isspace((unsigned char)caractere)) {
+    /* Verifica se sobrou conteudo (que nao seja espaco ou quebra de linha) */
+    caractere = fgetc(arquivo);
+    while (caractere != EOF) {
+        if (caractere != '\n' && caractere != '\r' &&
+            caractere != ' ' && caractere != '\t') {
             return falhaAoCarregar(arquivo, j, "O arquivo contem linhas extras apos o mapa.");
         }
+        caractere = fgetc(arquivo);
     }
     if (ferror(arquivo)) {
         return falhaAoCarregar(arquivo, j, "Erro ao ler o arquivo de mapa.");
@@ -204,7 +205,7 @@ int carregarMapa(const char *nomeArquivo, Jogo *j) {
                                "O mapa precisa de um P, um S e cristais suficientes.");
     }
     if (fclose(arquivo) != 0) {
-        snprintf(j->mensagem, TAM_MSG, "%s", "Erro ao fechar o arquivo de mapa.");
+        sprintf(j->mensagem, "%s", "Erro ao fechar o arquivo de mapa.");
         return 0;
     }
 

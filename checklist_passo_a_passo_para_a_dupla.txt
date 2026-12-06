@@ -104,7 +104,7 @@ ETAPA 5: TESTES OFICIAIS, LIMPEZA E DOCUMENTACAO DE ENTREGA
     - [X] Desistencia ('Q') e Reinicio ('R').
     - Resultado: suite C passou; rota de mapa2 venceu em 13 movimentos com 4 de folego restante. Testes de tela ncurses confirmaram desistir, reiniciar e sair.
 
-[ ] Tarefa 5.2 - Escrever README.md na raiz do projeto contendo:
+[X] Tarefa 5.2 - Escrever README.md na raiz do projeto contendo:
     - Nomes completos e numeros de cartao da dupla.
     - Interface escolhida (ncurses) e comando de compilacao.
     - Como executar e tamanho minimo do terminal (ex: 80x24).
