@@ -1,4 +1,5 @@
 #include "jogo.h"
+#include <stdio.h>
 #include <string.h>
 #include <ncurses.h>
 
@@ -47,6 +48,37 @@ int chegouNaSaida(Jogo *j) {
     }
 
     return j->mapa[j->linhaJ][j->colunaJ] == 'S';
+}
+
+int processarTurno(Jogo *j, int comando) {
+    if (comando == 'q' || comando == 'Q') {
+        return DESISTENCIA;
+    }
+
+    if (!movimentoValido(j, comando)) {
+        strcpy(j->mensagem, "Movimento invalido!");
+        return EM_ANDAMENTO;
+    }
+
+    moverJogador(&j->linhaJ, &j->colunaJ, comando);
+    j->energia--;
+    j->turnos++;
+    processarCasa(j);
+
+    if (chegouNaSaida(j)) {
+        if (j->cristais >= j->minimoCristais) {
+            return VITORIA;
+        }
+        snprintf(j->mensagem, TAM_MSG,
+                 "Faltam %d cristal(is) para sair!",
+                 j->minimoCristais - j->cristais);
+    }
+
+    if (j->energia <= 0) {
+        return DERROTA;
+    }
+
+    return EM_ANDAMENTO;
 }
 
 int mostrarFimDeJogo(Jogo *jogo, int resultado) {

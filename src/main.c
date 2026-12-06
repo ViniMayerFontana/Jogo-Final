@@ -1,6 +1,5 @@
 #include <ncurses.h>
 #include <stdio.h>
-#include <string.h>
 #include "jogo.h"
 
 #define ARQUIVO_MAPA "../mapas/mapa1.txt"
@@ -37,31 +36,7 @@ int main(void) {
             desenharJogo(&jogo);
             comando = getch();
             jogo.mensagem[0] = '\0';
-
-            if (comando == 'q' || comando == 'Q') {
-                resultado = DESISTENCIA;
-            } else if (movimentoValido(&jogo, comando)) {
-                moverJogador(&jogo.linhaJ, &jogo.colunaJ, comando);
-                jogo.energia--;
-                jogo.turnos++;
-                processarCasa(&jogo);
-
-                if (chegouNaSaida(&jogo)) {
-                    if (jogo.cristais >= jogo.minimoCristais) {
-                        resultado = VITORIA;
-                    } else {
-                        snprintf(jogo.mensagem, TAM_MSG,
-                                 "Faltam %d cristal(is) para sair!",
-                                 jogo.minimoCristais - jogo.cristais);
-                    }
-                }
-
-                if (resultado == EM_ANDAMENTO && jogo.energia <= 0) {
-                    resultado = DERROTA;
-                }
-            } else {
-                strcpy(jogo.mensagem, "Movimento invalido!");
-            }
+            resultado = processarTurno(&jogo, comando);
         }
 
         jogarDeNovo = mostrarFimDeJogo(&jogo, resultado);

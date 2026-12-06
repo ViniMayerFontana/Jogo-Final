@@ -78,28 +78,31 @@ ETAPA 4: LEITURA E VALIDACAO DE MAPAS EM ARQUIVO (src/mapa.c)
     - Validar no final: (qtdP == 1), (qtdS == 1) e (qtdC >= j->minimoCristais).
     - Sempre fechar o arquivo com fclose(arq) antes de retornar (inclusive nos retornos de erro!).
 
-[ ] Tarefa 4.3 - Criar mapa autoral da dupla ('mapas/mapa2.txt'):
+[X] Tarefa 4.3 - Criar mapa autoral da dupla ('mapas/mapa2.txt'):
     - Criar um mapa novo (diferente do exemplo) cumprindo os requisitos minimos:
       * Pelo menos 6 linhas e 8 colunas;
       * Pelo menos 6 obstaculos ('#');
       * Pelo menos 3 cristais ('C');
       * Pelo menos 3 eventos (incluindo ao menos um 'R' e um 'A');
       * Exigir entre 50% e 70% dos cristais e dar folego inicial generoso (~1,5x o caminho minimo).
+    - Resultado: mapa 8x12, com 43 paredes, 5 cristais C, 4 eventos (R, A, E e outro R), minimo 3/5 (60%) e energia inicial 20 para uma rota minima de 13 movimentos (~1,54x).
 
-[ ] Tarefa 4.4 - Testar arquivos invalidos:
-    - Testar temporariamente mapas quebrados (sem 'S', com 2 'P', letra 'X', linha curta) para garantir que o jogo mostra mensagem clara e fecha sem travar.
+[X] Tarefa 4.4 - Testar arquivos invalidos:
+    - Testar mapas quebrados (sem 'S', com 2 'P', letra 'X', linha curta) para garantir que o jogo mostra mensagem clara e fecha sem travar.
+    - Resultado: os quatro cenarios foram exercitados pela suite C em tests/test_eventos.c e rejeitados com mensagens especificas.
 
 --------------------------------------------------------------------------------
 ETAPA 5: TESTES OFICIAIS, LIMPEZA E DOCUMENTACAO DE ENTREGA
 --------------------------------------------------------------------------------
-[ ] Tarefa 5.1 - Executar roteiro de testes minimos (Secao 12 do PDF) e anotar resultados:
-    - [ ] Movimento valido e invalido (bater na parede nao gasta folego nem turno).
-    - [ ] Coleta de cristais ('C' vira '.' e contador sobe).
-    - [ ] Ativacao unica de eventos ('R', 'A' e 'E' viram '.').
-    - [ ] Saida antecipada (entrar em 'S' sem cristais suficientes avisa e continua).
-    - [ ] Vitoria (entrar em 'S' com cristais suficientes, inclusive com folego chegando a 0).
-    - [ ] Derrota (folego zerar fora da saida ou sem cristais).
-    - [ ] Desistencia ('Q') e Reinicio ('R').
+[X] Tarefa 5.1 - Executar roteiro de testes minimos (Secao 12 do PDF) e anotar resultados:
+    - [X] Movimento valido e invalido (bater na parede nao gasta folego nem turno).
+    - [X] Coleta de cristais ('C' vira '.' e contador sobe).
+    - [X] Ativacao unica de eventos ('R', 'A' e 'E' viram '.').
+    - [X] Saida antecipada (entrar em 'S' sem cristais suficientes avisa e continua).
+    - [X] Vitoria (entrar em 'S' com cristais suficientes, inclusive com folego chegando a 0).
+    - [X] Derrota (folego zerar fora da saida ou sem cristais).
+    - [X] Desistencia ('Q') e Reinicio ('R').
+    - Resultado: suite C passou; rota de mapa2 venceu em 13 movimentos com 4 de folego restante. Testes de tela ncurses confirmaram desistir, reiniciar e sair.
 
 [ ] Tarefa 5.2 - Escrever README.md na raiz do projeto contendo:
     - Nomes completos e numeros de cartao da dupla.
